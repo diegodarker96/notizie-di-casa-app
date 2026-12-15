@@ -1,0 +1,84 @@
+# Compila l'app nel cloud (Codemagic), senza bisogno di un Mac.
+# Prima di usarlo, in Codemagic vanno collegati:
+#  - Apple: la chiave "App Store Connect API" (Team integrations > Developer Portal), con il nome  notizie-di-casa
+#  - Android: il keystore di firma caricato con il riferimento  notizie_keystore
+#  - Google Play: il file JSON dell'account di servizio nella variabile GCLOUD_SERVICE_ACCOUNT_CREDENTIALS (gruppo google_play)
+definitions:
+  preparazione: &preparazione
+    name: Preparazione
+    script: |
+      npm ci
+      npx cap sync
+
+workflows:
+  iphone:
+    name: iPhone (TestFlight)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    integrations:
+      app_store_connect: notizie-di-casa
+    environment:
+      node: 24
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: it.notiziedicasa.app
+      vars:
+        XCODE_PROJECT: ios/App/App.xcodeproj
+        XCODE_SCHEME: App
+    scripts:
+      - *preparazione
+      - name: Firma
+        script: xcode-project use-profiles
+      - name: Numero di versione
+        script: |
+          cd ios/App
+          agvtool new-version -all $(($(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0) + 1))
+      - name: Compila
+        script: xcode-project build-ipa --project "$XCODE_PROJECT" --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+
+  android:
+    name: Android (prova interna su Google Play)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      node: 24
+      java: 21
+      android_signing:
+        - notizie_keystore
+      groups:
+        - google_play
+    scripts:
+      - *preparazione
+      - name: Compila
+        script: |
+          cd android
+          ./gradlew bundleRelease -PversionCode=$((BUILD_NUMBER + 1)) -PversionName=1.0.$BUILD_NUMBER
+    artifacts:
+      - android/app/build/outputs/**/*.aab
+    publishing:
+      google_play:
+        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        track: internal
+        submit_as_draft: true
+
+  android-prova:
+    name: Android, file di prova da installare a mano (senza account)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      node: 24
+      java: 21
+    scripts:
+      - *preparazione
+      - name: Compila
+        script: cd android && ./gradlew assembleDebug
+    artifacts:
+      - android/app/build/outputs/**/*.apk

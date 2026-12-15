@@ -1,0 +1,10 @@
+{
+  "appId": "it.notiziedicasa.app",
+  "appName": "Notizie di casa",
+  "webDir": "www",
+  "backgroundColor": "#0D1B26",
+  "ios": { "contentInset": "never" },
+  "plugins": {
+    "LocalNotifications": { "iconColor": "#B4281C" }
+  }
+}

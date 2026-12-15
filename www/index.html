@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D1B26">
+<meta name="format-detection" content="telephone=no">
+<link rel="stylesheet" href="stile.css">
+<title>Notizie di casa</title>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="marchio">Notizie di casa</div>
+    <div class="pre nascosto" id="pre">La Gazzetta di</div>
+    <h1 id="titolo">La gazzetta di famiglia</h1>
+    <div class="numero nascosto" id="numero"><b>&nbsp;</b><span></span></div>
+    <div class="conteggio nascosto" id="conteggio"><div class="pallini" id="pallini"></div><span id="mandati"></span></div>
+  </div>
+</header>
+<div class="prova nascosto" id="prova">Prova: puoi provare tutto, non arriva niente a nessuno.</div>
+
+<main class="wrap">
+
+  <!-- 0. Codice della famiglia -->
+  <section id="s-codice" class="nascosto">
+    <h2>Il codice della famiglia</h2>
+    <p class="sotto">È nel messaggio che avete ricevuto da Notizie di casa. Si scrive una volta sola: il telefono se lo ricorda.</p>
+    <label for="c-codice">Codice, oppure il link incollato</label>
+    <input type="text" class="codice" id="c-codice" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false">
+    <div class="errore" id="c-errore"></div>
+    <button class="invia" id="c-entra">Entra</button>
+    <button class="link annulla" id="c-prova">Guarda come funziona, senza codice</button>
+  </section>
+
+  <!-- 0b. Niente rete -->
+  <section id="s-rete" class="nascosto fatto">
+    <h2>Non riusciamo a collegarci</h2>
+    <p class="sotto">Forse manca la rete. Quello che avete già mandato è al sicuro.</p>
+    <button class="invia" id="r-riprova">Riprova</button>
+    <button class="link annulla" id="r-esci">Cambia codice</button>
+  </section>
+
+  <!-- 1. Chi sei? -->
+  <section id="s-chi" class="nascosto">
+    <h2>Chi sei?</h2>
+    <p class="sotto">Tocca il tuo nome una volta sola: il telefono se lo ricorda.</p>
+    <div class="persone" id="persone"></div>
+    <button class="link" id="non-ci-sono">Il mio nome non c'è</button>
+  </section>
+
+  <!-- 1b. Nome nuovo -->
+  <section id="s-nuovo" class="nascosto">
+    <h2>Come ti chiami?</h2>
+    <label for="n-nome">Il tuo nome</label>
+    <input type="text" id="n-nome" maxlength="30" autocomplete="given-name" placeholder="Per esempio: Anna">
+    <label for="n-chi">Chi sei per i nonni? <small>(facoltativo)</small></label>
+    <input type="text" id="n-chi" maxlength="40" placeholder="Per esempio: la nipote, il genero">
+    <div class="errore" id="n-errore"></div>
+    <button class="invia" id="n-salva">Continua</button>
+    <button class="link annulla" data-vai="s-chi">Torna indietro</button>
+  </section>
+
+  <!-- 2. Home -->
+  <section id="s-home" class="nascosto">
+    <div class="ciao"><h2>Ciao <span id="io"></span></h2><button class="link" id="cambia">Non sei tu?</button></div>
+    <button class="grande" id="b-foto">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M6 15h8l3-5h14l3 5h8v24H6z"/><circle cx="24" cy="26" r="8"/></svg>
+      <span>Manda una foto</span>
+      <small>e due parole, se ti va</small>
+    </button>
+    <button class="altro" id="b-nipote">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 38l3-11L31 9l8 8-18 18z"/><path d="M27 13l8 8"/><path d="M13 27l8 8"/></svg>
+      <span><b>Un bambino scrive</b>un messaggio con le sue parole, o un disegno</span>
+    </button>
+    <button class="altro" id="b-notizia">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10h32v28H8z"/><path d="M14 18h10v8H14z"/><path d="M28 18h6M28 24h6M14 32h20"/></svg>
+      <span><b>Una notizia</b>di casa o del paese, o una ricetta</span>
+    </button>
+    <div class="impostazioni">
+      <label class="spunta nascosto" id="riga-promemoria"><input type="checkbox" id="promemoria"><span>Avvisami qualche giorno prima che il numero si chiuda</span></label>
+      <div class="errore" id="p-errore"></div>
+      <button class="link" id="esci">Usa un altro codice famiglia</button>
+    </div>
+  </section>
+
+  <!-- 3. Modulo -->
+  <section id="s-modulo" class="nascosto">
+    <h2 id="m-titolo">Una foto per i nonni</h2>
+    <input type="file" id="file" accept="image/*" class="nascosto">
+
+    <div id="m-chi-bimbo" class="nascosto">
+      <label>Chi lo scrive?</label>
+      <div class="persone" id="bimbi"></div>
+    </div>
+
+    <button class="scegli nascosto" id="m-scegli">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M6 15h8l3-5h14l3 5h8v24H6z"/><circle cx="24" cy="26" r="8"/></svg>
+      <span>Scegli la foto</span>
+      <small>dalla galleria, o scattala adesso</small>
+    </button>
+    <div class="anteprima nascosto" id="m-anteprima"><img id="m-img" alt="La foto scelta"><button id="m-cambia-foto">Cambia</button></div>
+
+    <div id="m-riga-titolo" class="nascosto">
+      <label for="m-titoletto">Il titolo</label>
+      <input type="text" id="m-titoletto" maxlength="50" placeholder="Per esempio: Hanno riaperto il bar">
+    </div>
+
+    <label for="m-testo" id="m-etichetta">Due parole <small>(facoltative)</small></label>
+    <textarea id="m-testo"></textarea>
+    <div class="conta" id="m-conta"></div>
+
+    <label class="spunta nascosto" id="m-stampatello"><input type="checkbox" id="m-stamp"><span>Stampalo in lettere grandi, come scrivono i più piccoli</span></label>
+
+    <button class="aggiungi nascosto" id="m-aggiungi">+ Aggiungi un disegno o una foto <small>(facoltativo)</small></button>
+
+    <div class="errore" id="m-errore"></div>
+    <button class="invia" id="m-invia">Manda ai nonni</button>
+    <p class="nota-privacy">Mandando foto e messaggi confermi che chi c'è dentro, o i suoi genitori, è d'accordo. Restano nella gazzetta di famiglia e basta.</p>
+    <button class="link annulla" id="m-annulla">Annulla</button>
+  </section>
+
+  <!-- 4. Fatto -->
+  <section id="s-fatto" class="nascosto fatto">
+    <div class="segno"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21l7 7 15-16"/></svg></div>
+    <h2>Fatto, grazie!</h2>
+    <p class="sotto" id="f-testo"></p>
+    <div class="avviso nascosto" id="f-avviso"></div>
+    <button class="invia" id="f-altra">Manda un'altra cosa</button>
+    <button class="link annulla" id="f-chiudi">Per oggi basta così</button>
+  </section>
+
+</main>
+<footer class="wrap pie">Notizie di casa · la gazzetta della famiglia, stampata e spedita ai nonni ogni mese</footer>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
