@@ -262,7 +262,13 @@ $("m-invia").onclick = async () => {
   } finally { b.disabled = false; b.textContent = `Manda a ${nonni()}`; }
 };
 $("f-altra").onclick = vaiHome;
-$("f-chiudi").onclick = vaiHome;
+$("f-chiudi").onclick = () => {
+  const n = stato.mandati;
+  $("ciao-nome").textContent = io;
+  $("ciao-testo").textContent = `Per il numero di ${stato.mese} ${n === 1 ? "è arrivata 1 cosa" : "sono arrivate " + n + " cose"} dalla vostra famiglia.`;
+  mostra("s-ciao");
+};
+$("ciao-torna").onclick = vaiHome;
 
 /* ---------- promemoria (notifiche programmate sul telefono, senza server) ---------- */
 const Notifiche = Plugins.LocalNotifications;
