@@ -1,0 +1,28 @@
+# Compila il file di prova per Android (.apk) sulle macchine Linux di GitHub.
+# Parte da solo a ogni modifica, oppure a mano da Actions > "Android di prova" > Run workflow.
+name: Android di prova
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npx cap sync android
+      - run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+        working-directory: android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: notizie-di-casa-prova
+          path: android/app/build/outputs/apk/debug/*.apk
