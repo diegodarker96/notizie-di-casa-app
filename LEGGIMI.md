@@ -2,12 +2,16 @@
 
 È la paginetta delle famiglie messa dentro un'app vera, con tre cose in più:
 - il **codice della famiglia** si scrive (o si incolla il link) una volta sola;
-- i **promemoria**: una notifica il 13 e una il 19 di ogni mese, prima che il numero si chiuda il 20.
-  Sono programmate sul telefono, quindi non servono server né account in più;
+- i **promemoria**: una notifica una settimana prima che il numero si chiuda e una il giorno prima (di solito il 13 e il 19).
+  Sono programmate sul telefono, quindi non servono account in più. Le date di chiusura le dà il server,
+  perché qualche numero chiude prima degli altri (quello di ottobre, per la Festa dei nonni);
 - il link `notiziedicasa://f/<codice>` apre direttamente l'app sulla famiglia giusta.
 
 Con il codice `PROVA` (o il pulsante «Guarda come funziona») l'app va in prova e non manda niente:
 serve anche a chi controlla l'app per Apple e Google.
+
+Ogni numero ha il **nome del mese in cui arriva**: quello di febbraio si chiude il 20 gennaio e arriva ai primi di febbraio.
+Mese, posti per le foto e lunghezza dei testi li decide il server (`/stato`), l'app li mostra soltanto.
 
 ## Com'è fatta
 - `www/` le schermate (stesso aspetto della paginetta). `www/config.js` ha l'indirizzo del server: **finché è vuoto funziona solo la prova**.

@@ -20,9 +20,8 @@ header { background: var(--blu); color: #fff; padding: 18px 0 18px; border-botto
 .marchio { font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--azzurro); margin-bottom: 10px; }
 .pre { font: italic 17px/1 "Caslon", Georgia, serif; color: #DCE6EE; }
 h1 { font: 400 30px/1.12 "Caslon", Georgia, serif; margin: 2px 0 0; text-wrap: balance; }
-.numero { margin-top: 14px; font-size: 15px; color: #DCE6EE; display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }
-.numero b { color: #fff; }
-.numero span:not(:empty)::before { content: "·"; margin-right: 8px; }
+.numero { margin-top: 14px; font-size: 15px; line-height: 1.5; color: #DCE6EE; }
+.numero b { display: block; color: #fff; }
 .conteggio { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; font-size: 14px; color: #DCE6EE; }
 .pallini { display: flex; gap: 5px; flex: none; }
 .pallini i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--azzurro); background: transparent; }
