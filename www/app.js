@@ -4,7 +4,7 @@
 "use strict";
 const CFG = window.NDC;
 const MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
-const GIORNO_CHIUSURA = 20;
+const GIORNO_CHIUSURA = 20;    // di regola; le date vere le dice il server (il numero di ottobre chiude prima)
 const SUGGERIMENTI = [
   "Dove eravate? Che cosa è successo di buffo?",
   "Che cosa direste ai nonni se fossero lì con voi?",
@@ -25,20 +25,18 @@ let codice = mem.get("ndc-codice");
 let stato = null, io = null, tipo = "foto", fotoBlob = null, autoreBimbo = null;
 
 /* ---------- il server (o la prova) ---------- */
-function periodo() {
-  const oggi = new Date();
-  let anno = oggi.getFullYear(), m = oggi.getMonth();
-  if (oggi.getDate() > GIORNO_CHIUSURA) { m = (m + 1) % 12; if (m === 0) anno++; }
-  const chiusura = new Date(anno, m, GIORNO_CHIUSURA);
-  const mezzanotte = new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate());
-  return { mese: MESI[m], giorni: Math.max(0, Math.round((chiusura - mezzanotte) / 864e5)) };
+// Ogni numero ha il nome del mese in cui arriva: quello di febbraio si chiude il 20 gennaio.
+function periodo(oggi = new Date()) {
+  const chiusura = new Date(oggi.getFullYear(), oggi.getMonth() + (oggi.getDate() > GIORNO_CHIUSURA ? 1 : 0), GIORNO_CHIUSURA);
+  const mezzanotte = new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate()), m = chiusura.getMonth();
+  return { mese: MESI[(m + 1) % 12], dopo: MESI[(m + 2) % 12], chiude: `${GIORNO_CHIUSURA} ${MESI[m]}`, giorni: Math.round((chiusura - mezzanotte) / 864e5) };
 }
 const finta = {
   dati: null,
   stato() {
     if (!this.dati) this.dati = Object.assign({ titolo: "La Gazzetta di nonna Lina", destinatari: "nonna Lina",
       persone: [{nome:"Paola",chi:"figlia"},{nome:"Luca",chi:"genero"},{nome:"Marco",chi:"nipote, 8 anni"},{nome:"Sara",chi:"nipote, 5 anni"}],
-      mandati: 2, limiti: {foto:240, nipote:200, notizia:220, titoletto:50, nome:30, chi:40} }, periodo());
+      mandati: 2, foto: 2, posti: 8, minimo: 3, limiti: {foto:200, nipote:200, notizia:220, titoletto:50, nome:30, chi:40} }, periodo());
     return this.dati;
   },
   persona(f) {
@@ -47,7 +45,11 @@ const finta = {
     if (!this.dati.persone.some(p => p.nome === nome)) this.dati.persone.push({ nome, chi: (f.get("chi") || "").trim() });
     return { ok: true, nome };
   },
-  invia() { this.dati.mandati++; return { ok: true, avviso: null, mandati: this.dati.mandati, mese: this.dati.mese, giorni: this.dati.giorni }; }
+  invia(f) {
+    const d = this.dati, foto = f.get("tipo") === "foto";
+    d.mandati++; if (foto) d.foto++;
+    return { ok: true, avviso: null, mandati: d.mandati, foto: d.foto, esce: foto && d.foto > d.posti ? d.dopo : d.mese };
+  }
 };
 const inProva = () => codice === "PROVA";
 async function api(cosa, form) {
@@ -80,13 +82,13 @@ function testata() {
   if (!dentro) return;
   const g = stato.giorni;
   $("numero").querySelector("b").textContent = `Numero di ${stato.mese}`;
-  $("numero").querySelector("span").textContent = g <= 0 ? "si chiude oggi" : g === 1 ? "si chiude domani" : `si chiude fra ${g} giorni`;
-  const n = stato.mandati, POSTI = CFG.POSTI;
+  $("numero").querySelector("span").textContent = g <= 0 ? "si chiude oggi" : g === 1 ? "si chiude domani" : `si chiude il ${stato.chiude}, fra ${g} giorni`;
+  const n = stato.foto, posti = stato.posti;
   const p = $("pallini"); p.innerHTML = "";
-  for (let i = 0; i < POSTI; i++) { const d = document.createElement("i"); if (i < n) d.className = "pieno"; p.appendChild(d); }
-  $("mandati").textContent = n === 0 ? `Ancora niente: c'è posto per circa ${POSTI} cose`
-    : n >= POSTI ? `${n} cose mandate: questo numero è pieno, il resto va nel prossimo`
-    : `${n === 1 ? "1 cosa mandata" : n + " cose mandate"}, c'è posto per circa ${POSTI}`;
+  for (let i = 0; i < posti; i++) { const d = document.createElement("i"); if (i < n) d.className = "pieno"; p.appendChild(d); }
+  const mandate = n === 0 ? "Ancora nessuna foto" : n === 1 ? "1 foto mandata" : `${n} foto mandate`;
+  $("mandati").textContent = n >= posti ? `${mandate}: le prossime escono nel numero dopo`
+    : n < stato.minimo ? `${mandate}: ne bastano ${stato.minimo}, c'è posto per ${posti}` : `${mandate}, c'è posto per ${posti}`;
 }
 function bottonePersona(pers, alClic) {
   const b = document.createElement("button");
@@ -252,9 +254,9 @@ $("m-invia").onclick = async () => {
   try {
     const d = await api("invia", f);
     if (!d.ok) return errore(d.errore);
-    stato.mandati = d.mandati; stato.giorni = d.giorni; stato.mese = d.mese; testata();
+    Object.assign(stato, d); testata();
     const cosa = tipo === "foto" ? "La foto" : tipo === "nipote" ? "Il messaggio" : "La notizia";
-    $("f-testo").textContent = `${cosa} esce nel numero di ${d.mese}, che arriva a ${nonni()} a fine mese.`;
+    $("f-testo").textContent = `${cosa} esce nel numero di ${d.esce}, che arriva a ${nonni()} ai primi del mese.`;
     $("f-avviso").textContent = d.avviso || ""; $("f-avviso").classList.toggle("nascosto", !d.avviso);
     mostra("s-fatto");
   } catch (e) {
@@ -272,22 +274,29 @@ $("ciao-torna").onclick = vaiHome;
 
 /* ---------- promemoria (notifiche programmate sul telefono, senza server) ---------- */
 const Notifiche = Plugins.LocalNotifications;
+// Quando si chiudono i numeri che vengono: le date del server, o la regola del 20 se non ci sono.
+function chiusure(da) {
+  if (stato && stato.chiusure) return stato.chiusure.map(c => {
+    const [a, m, g] = c.giorno.split("-").map(Number);
+    return { mese: c.mese, giorno: new Date(a, m - 1, g) };
+  });
+  return Array.from({ length: 12 }, (_, k) => {
+    const giorno = new Date(da.getFullYear(), da.getMonth() + k, GIORNO_CHIUSURA);
+    return { mese: MESI[(giorno.getMonth() + 1) % 12], giorno };
+  });
+}
 function prossimiPromemoria(da, quanti) {
   const [ora, minuti] = CFG.ORA_PROMEMORIA, lista = [];
-  for (let k = 0; lista.length < quanti && k < 12; k++) {
-    const m = new Date(da.getFullYear(), da.getMonth() + k, 1);
-    CFG.GIORNI_PROMEMORIA.forEach((giorno, i) => {
-      const quando = new Date(m.getFullYear(), m.getMonth(), giorno, ora, minuti);
-      if (quando <= da) return;
-      const mese = MESI[m.getMonth()], mancano = GIORNO_CHIUSURA - giorno;
-      lista.push({
-        id: m.getFullYear() * 1000 + m.getMonth() * 10 + i,
-        title: mancano === 1 ? `Domani si chiude il numero di ${mese}` : `Il numero di ${mese} si chiude fra ${mancano} giorni`,
-        body: mancano === 1 ? "Se avete ancora una foto da mandare, è il momento." : "C'è ancora posto per le vostre foto.",
-        schedule: { at: quando, allowWhileIdle: true }
-      });
+  for (const { mese, giorno } of chiusure(da)) CFG.GIORNI_PRIMA.forEach((mancano, i) => {
+    const quando = new Date(giorno.getFullYear(), giorno.getMonth(), giorno.getDate() - mancano, ora, minuti);
+    if (quando <= da) return;
+    lista.push({
+      id: giorno.getFullYear() * 1000 + giorno.getMonth() * 10 + i,
+      title: mancano === 1 ? `Domani si chiude il numero di ${mese}` : `Il numero di ${mese} si chiude fra ${mancano} giorni`,
+      body: mancano === 1 ? "Se avete ancora una foto da mandare, è il momento." : "C'è ancora posto per le vostre foto.",
+      schedule: { at: quando, allowWhileIdle: true }
     });
-  }
+  });
   return lista.slice(0, quanti);
 }
 async function promemoriaSpegni() {
